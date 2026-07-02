@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo Application</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .header-info {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .alert {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .btn-create {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            transition: background-color 0.3s;
+        }
+        .btn-create:hover {
+            background-color: #5568d3;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        .tab-btn {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 16px;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .todo-list {
+            list-style: none;
+        }
+        .todo-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+        }
+        .todo-item.completed {
+            background: #e8f5e9;
+            border-left-color: #4caf50;
+        }
+        .todo-item.completed .todo-title {
+            text-decoration: line-through;
+            color: #999;
+        }
+        .todo-content {
+            flex: 1;
+        }
+        .todo-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .todo-description {
+            color: #666;
+            font-size: 14px;
+        }
+        .todo-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        .btn-toggle {
+            background-color: #4caf50;
+            color: white;
+        }
+        .btn-toggle:hover {
+            background-color: #45a049;
+        }
+        .btn-edit {
+            background-color: #2196F3;
+            color: white;
+        }
+        .btn-edit:hover {
+            background-color: #0b7dda;
+        }
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn-delete:hover {
+            background-color: #da190b;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        .empty-state p {
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📝 Todo Application</h1>
+        <div class="header-info">
+            <p>Manage your tasks efficiently</p>
+        </div>
+
+        <div th:if="${message}" class="alert" th:text="${message}"></div>
+
+        <a href="/todos/create" class="btn-create">+ Create New Todo</a>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="showTab('all')">All (<span th:text="${todos.size()}"></span>)</button>
+            <button class="tab-btn" onclick="showTab('active')">Active (<span th:text="${activeTodos.size()}"></span>)</button>
+            <button class="tab-btn" onclick="showTab('completed')">Completed (<span th:text="${completedTodos.size()}"></span>)</button>
+        </div>
+
+        <div id="all" class="tab-content active">
+            <div th:if="${todos.isEmpty()}" class="empty-state">
+                <p>No todos yet. Create your first todo!</p>
+            </div>
+            <ul class="todo-list" th:unless="${todos.isEmpty()}">
+                <li th:each="todo : ${todos}" class="todo-item" th:classappend="${todo.completed} ? 'completed'">
+                    <div class="todo-content">
+                        <div class="todo-title" th:text="${todo.title}"></div>
+                        <div class="todo-description" th:text="${todo.description}" th:if="${todo.description}"></div>
+                    </div>
+                    <div class="todo-actions">
+                        <a th:href="@{/todos/toggle/{id}(id=${todo.id})}" class="btn btn-toggle" th:text="${todo.completed} ? '↩ Undo' : '✓ Done'"></a>
+                        <a th:href="@{/todos/edit/{id}(id=${todo.id})}" class="btn btn-edit">Edit</a>
+                        <a th:href="@{/todos/delete/{id}(id=${todo.id})}" class="btn btn-delete" onclick="return confirm('Are you sure?')">Delete</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div id="active" class="tab-content">
+            <div th:if="${activeTodos.isEmpty()}" class="empty-state">
+                <p>No active todos. Great job! 🎉</p>
+            </div>
+            <ul class="todo-list" th:unless="${activeTodos.isEmpty()}">
+                <li th:each="todo : ${activeTodos}" class="todo-item">
+                    <div class="todo-content">
+                        <div class="todo-title" th:text="${todo.title}"></div>
+                        <div class="todo-description" th:text="${todo.description}" th:if="${todo.description}"></div>
+                    </div>
+                    <div class="todo-actions">
+                        <a th:href="@{/todos/toggle/{id}(id=${todo.id})}" class="btn btn-toggle">✓ Done</a>
+                        <a th:href="@{/todos/edit/{id}(id=${todo.id})}" class="btn btn-edit">Edit</a>
+                        <a th:href="@{/todos/delete/{id}(id=${todo.id})}" class="btn btn-delete" onclick="return confirm('Are you sure?')">Delete</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <div id="completed" class="tab-content">
+            <div th:if="${completedTodos.isEmpty()}" class="empty-state">
+                <p>No completed todos yet.</p>
+            </div>
+            <ul class="todo-list" th:unless="${completedTodos.isEmpty()}">
+                <li th:each="todo : ${completedTodos}" class="todo-item completed">
+                    <div class="todo-content">
+                        <div class="todo-title" th:text="${todo.title}"></div>
+                        <div class="todo-description" th:text="${todo.description}" th:if="${todo.description}"></div>
+                    </div>
+                    <div class="todo-actions">
+                        <a th:href="@{/todos/toggle/{id}(id=${todo.id})}" class="btn btn-toggle">↩ Undo</a>
+                        <a th:href="@{/todos/edit/{id}(id=${todo.id})}" class="btn btn-edit">Edit</a>
+                        <a th:href="@{/todos/delete/{id}(id=${todo.id})}" class="btn btn-delete" onclick="return confirm('Are you sure?')">Delete</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>
